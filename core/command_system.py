@@ -5,15 +5,12 @@ class CommandSystem:
     """Sistema avançado de interpretação de comandos"""
     
     VERBS = {
-        # Comandos de movimento
         'mover': 'move', 'ir': 'move', 'andar': 'move', 'navegar': 'move',
-        # Comandos de inspeção
-        'inspecionar': 'examine', 'ver': 'look', 'olhar': 'look', 'examinar': 'examine',
-        # Comandos de item
-        'pegar': 'take', 'coletar': 'take', 'usar': 'use',
-        # Comandos especiais
+        'inspecionar': 'examine', 'examinar': 'examine',
+        'ver': 'look', 'olhar': 'look',
+        'pegar': 'take', 'coletar': 'take',
+        'usar': 'use',
         'combinar': 'combine', 'juntar': 'combine',
-        # Comandos do sistema
         'inventario': 'inventory', 'inv': 'inventory',
         'sair': 'quit', 'terminar': 'quit',
         'ajuda': 'help'
@@ -27,26 +24,20 @@ class CommandSystem:
             return None
             
         parts = cmd.split()
+        action = CommandSystem.VERBS.get(parts[0])
         
-        # Verifica se é um comando conhecido
-        action = CommandSystem.VERBS.get(parts[0], parts[0])
-        
-        # Comandos sem argumentos
+        if not action:
+            return {'action': 'unknown', 'original': cmd}
+            
         if action in {'inventory', 'quit', 'help'}:
             return {'action': action}
+        
+        elif action in {'move', 'examine', 'look', 'take', 'use'}:
+            if len(parts) > 1:
+                return {'action': action, 'target': ' '.join(parts[1:])}
             
-        # Comandos com alvo
-        elif len(parts) > 1 and action in {'move', 'examine', 'look', 'take', 'use'}:
-            return {'action': action, 'target': ' '.join(parts[1:])}
-            
-        # Comandos de combinação
-        elif len(parts) > 3 and action == 'combine':
-            sep = next((word for word in parts if word in {'com', 'e'}), None)
-            if sep:
-                idx = parts.index(sep)
-                return {
-                    'action': 'combine',
-                    'items': [' '.join(parts[1:idx]), ' '.join(parts[idx+1:])]
-                }
+        elif action == 'combine':
+            if len(parts) >= 3:
+                return {'action': action, 'items': [parts[1], parts[2]]}
                 
-        return {'action': 'unknown', 'original': cmd}
+        return {'action': action, 'target': None} # Retorna o comando mesmo sem target

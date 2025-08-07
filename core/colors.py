@@ -32,6 +32,9 @@ class GameColors:
     DIM = Style.DIM          # Adicionando o estilo DIM
     NORMAL = Style.NORMAL
     
+    # Adicionando o atributo RESET
+    RESET = Style.RESET_ALL  # Reseta todos os estilos
+
     @staticmethod
     def format(text, *styles):
         """Formata texto com múltiplos estilos"""
